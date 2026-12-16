@@ -3,14 +3,16 @@ import os
 c = get_config()  #noqa
 
 c.ServerApp.ip = '0.0.0.0'
-c.ServerApp.password = u'argon2:xxxxxx'
 c.ServerApp.open_browser = False
 c.ServerApp.allow_root = True
 
 # It is a good idea to set a known, fixed port for server access
 c.ServerApp.port = 8888
 
-c.ServerApp.certfile = ''
+c.ServerApp.certfile = u'/root/.cert/cert.pem'
+c.ServerApp.keyfile = u'/root/.cert/cert.key'
+
+c.PasswordIdentityProvider.hashed_password = u'argon2:xxxxxx'
 
 # c.ServerApp.base_url = '/jupyter'
 

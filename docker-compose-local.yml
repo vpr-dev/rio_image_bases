@@ -61,7 +61,7 @@ services:
         \"from jupyter_server.auth import passwd
         ;print(passwd('$${JUPYTER_PASSWD}')) \"
       )
-      && sed -i -r \"s@(c\.ServerApp\.password = u').*'@\\1$${jupyter_passwd_hash}'@g\" 
+      && sed -i -r \"s@(c\.PasswordIdentityProvider\.hashed_password = u').*'@\\1$${jupyter_passwd_hash}'@g\" 
       /root/.jupyter/jupyter_lab_config.py
       && cd /rioapp/notes
       && jupyter lab"
