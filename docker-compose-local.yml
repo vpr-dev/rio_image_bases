@@ -1,22 +1,79 @@
+# !read me:
+# you need a .env file which contains CPUARC
+# its value can be amd64 or arm64
+
+# usage e.g.:
+# docker compose -f docker-compose-local.yml build base cron
 services:
   base:
-    image: hhwang927/rio:base_amd64
+    image: hhwang927/rio:base_${CPUARC:-arm64}
     # never started as a container, only built
     scale: 0
     build:
       context: dockerfiles
       dockerfile: base.dockerfile
       platforms:
-        - linux/amd64
+        - linux/${CPUARC:-arm64}
+
+  cron:
+    image: hhwang927/rio:cron_${CPUARC:-arm64}
+    container_name: rioCron
+    build:
+      context: dockerfiles
+      dockerfile: cron.dockerfile
+      platforms:
+        - linux/${CPUARC:-arm64}
+      additional_contexts:
+        base: service:base
+    tty: true
+    volumes:
+      - "./usf:/rioapp"
+    command: bash -c "
+      bash"
+
+  jupyter:
+    image: hhwang927/rio:jupyter_${CPUARC:-arm64}
+    container_name: rioJupyter
+    build:
+      context: dockerfiles
+      dockerfile: jupyter.dockerfile
+      platforms:
+        - linux/${CPUARC:-arm64}
+      additional_contexts:
+        base: service:cron
+    tty: true
+    env_file:
+      - .env.jupyter
+    ports:
+      - "7777:8888"
+    volumes:
+      - "./usf:/rioapp"
+      - "./usf/notes/cron.d:/etc/cron.d"
+      - "./.cert:/root/.cert"
+    working_dir: /rioapp/notes
+    command: bash -c "
+      service cron start
+      && cd /root
+      && source venvs/default/bin/activate
+      && mkdir -p .jupyter
+      && cp /rioapp/configs/jupyter_lab_config.py .jupyter/
+      && jupyter_passwd_hash=$$(python -c
+        \"from jupyter_server.auth import passwd
+        ;print(passwd('$${JUPYTER_PASSWD}')) \"
+      )
+      && sed -i -r \"s@(c\.ServerApp\.password = u').*'@\\1$${jupyter_passwd_hash}'@g\" 
+      /root/.jupyter/jupyter_lab_config.py
+      && cd /rioapp/notes
+      && jupyter lab"
 
   nginx:
-    image: hhwang927/rio:nginx_amd64
+    image: hhwang927/rio:nginx_${CPUARC:-arm64}
     container_name: rioNginx 
     build:
       context: dockerfiles
       dockerfile: nginx.dockerfile
       platforms:
-        - linux/amd64
+        - linux/${CPUARC:-arm64}
       additional_contexts:
         base: service:base
     tty: true
@@ -32,12 +89,12 @@ services:
       && bash"
 
   openresty:
-    image: hhwang927/rio:openresty_amd64
+    image: hhwang927/rio:openresty_${CPUARC:-arm64}
     scale: 0
     build:
       context: dockerfiles
       dockerfile: openresty.dockerfile
       platforms:
-        - linux/amd64
+        - linux/${CPUARC:-arm64}
       additional_contexts:
         base: service:base

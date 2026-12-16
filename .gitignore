@@ -1,6 +1,5 @@
 .env
 .env.prod
-!.env.jupyter
 .DS_Store
 .cert/
 venvs/
@@ -18,6 +17,7 @@ venv
 !.env.dev
 !.env.tmp
 !.env.local
+!.env.jupyter
 docker-dev.yml
 migrations/
 .sqlite3
