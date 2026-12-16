@@ -10,7 +10,7 @@ RUN apt update \
     && rm -rf /var/lib/apt/lists/*
 
 
-ARG OPENRESTY=openresty-1.31.8.1
+ARG OPENRESTY=openresty-1.31.9.1
 
 RUN cd /usr/local/src \
     && curl -LO https://openresty.org/download/${OPENRESTY}.tar.gz \

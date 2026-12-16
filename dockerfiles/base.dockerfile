@@ -22,6 +22,11 @@ RUN apt-get update \
        zip \
        unzip \
        tzdata \
+       lsb-release \
+       gnupg \
+       ca-certificates \
+       gettext \
+       # gettext contains envsubst
     && rm -rf /var/lib/apt/lists/* \
     # set up system timezone e.g. cron will trigger tasks based on /etc/localtime
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
