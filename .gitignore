@@ -1,5 +1,6 @@
 .env
 .env.prod
+!.env.jupyter
 .DS_Store
 .cert/
 venvs/
